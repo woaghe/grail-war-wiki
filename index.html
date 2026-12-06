@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grail Night Servant Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a fan field-guide, dramatic but readable — night of a Grail War.
+   IDEA: a summoning codex: a ledger of heroic spirits, each a seal you can open.
+   PICTURE: the codex grid itself — glowing class sigils over a night sky with a grail moon.
+   COLOUR+TYPE: midnight indigo, grail gold accent, per-class sigil colours; Marcellus titles, Figtree body.
+   LAYOUT: header band with search + filters, the grid, then scenarios and tips bands. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1fa,#0c1028);--panel:light-dark(#ffffff,#151a3a);--ink:light-dark(#171a2e,#eceaf6);--mute:light-dark(#5d6080,#a7a9c9);--line:light-dark(#dcd9ec,#262c55);--gold:light-dark(#9a6d10,#e3bd5f);--sky:light-dark(#1b2152,#070a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--gold)}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(circle at 82% 18%,#f7e3a0 0 34px,rgba(247,227,160,.25) 35px 70px,transparent 71px),radial-gradient(1200px 500px at 70% -10%,#2a3380,transparent 70%),var(--sky);color:#eceaf6;padding-bottom:28px}
+.hero h1{font-size:clamp(34px,5vw,52px);color:#fff}
+.hero p{max-width:66ch;color:#c9cbe6;margin:10px 0 22px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:26px;font-size:15px}
+.nav a{color:#e3bd5f;text-decoration:none}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.tools input{width:100%;padding:13px 16px;border-radius:12px;border:1px solid #39407a;background:#0f1433;color:#fff;font-size:16px;min-height:48px}
+.tools select{padding:12px;border-radius:12px;border:1px solid #39407a;background:#0f1433;color:#fff;min-height:48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid #39407a;background:transparent;color:#d7d9f0;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:#e3bd5f;color:#1a1530;border-color:#e3bd5f}
+.count{margin-top:14px;font-size:14px;color:#a7a9c9}
+</style>
+<header class="hero band">
+ <div class="wrap">
+  <nav class="nav"><a href="#codex">Servant codex</a><a href="#scenarios">Scenarios</a><a href="#starts">Special starts</a><a href="#tips">Key events and tips</a></nav>
+  <h1>The Night the Grail Fills — Servant Wiki</h1>
+  <p>Every summonable Servant in the game, with exactly how to call each one: their catalyst, where the relic search finds it, and any hidden requirement. Tap a sigil to open its entry.</p>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Search name, relic, legend or region…" aria-label="Search servants">
+   <select id="how" aria-label="Filter by how to get">
+    <option value="all">All methods</option>
+    <option value="search">Catalyst search group</option>
+    <option value="lean">Needs a leaning (Avenger/Ruler)</option>
+    <option value="nosearch">No search group</option>
+    <option value="moon">Full-moon only</option>
+    <option value="boss">Not summonable</option>
+   </select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="count" id="count"></div>
+ </div>
+</header>
+
+<style>
+#codex{scroll-margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 12px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px;color:inherit}
+.card:hover{border-color:var(--gold)}
+.sig{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:Marcellus,serif;font-size:24px;color:#fff;position:relative;box-shadow:inset 0 -8px 14px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.25)}
+.sig::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.sig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:1}
+.sig::after{z-index:2}
+.card b{font-size:15px;line-height:1.2}
+.card small{font-size:13px;color:var(--mute)}
+.tag{font-size:12px;border-radius:999px;padding:2px 8px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+</style>
+<main class="band" id="codex">
+ <div class="wrap">
+  <div class="grid" id="grid"></div>
+ </div>
+</main>
+
+<style>
+dialog{border:0;padding:0;border-radius:20px;max-width:720px;width:calc(100% - 24px);background:var(--panel);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(5,7,20,.7)}
+.dh{display:flex;gap:16px;align-items:center;padding:22px 22px 14px}
+.dh h2{font-size:30px}
+.dh .sub{color:var(--mute);font-size:15px}
+.x{margin-left:auto;align-self:flex-start;border:0;background:transparent;color:var(--ink);font-size:28px;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.db{padding:0 22px 22px;display:grid;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:8px 4px}
+.stats span{display:block;font-size:12px;color:var(--mute)}
+.stats b{font-size:18px}
+.how{border:1px solid var(--gold);border-radius:14px;padding:14px 16px}
+.how h3{font-size:22px;margin-bottom:8px;color:var(--gold)}
+.how ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.meta{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.meta dt{color:var(--mute)}.meta dd{margin:0}
+.out{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid var(--line);text-decoration:none;min-height:44px}
+</style>
+<dialog id="dlg" aria-labelledby="dn"><div id="dbody"></div></dialog>
+
+<style>
+.sec h2{font-size:clamp(30px,4vw,42px);margin-bottom:6px}
+.sec .lead{color:var(--mute);max-width:70ch;margin:0 0 22px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.box h3{font-size:22px;margin-bottom:8px}
+.box ul,.box ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.box p{margin:0 0 8px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#2a3380;color:#e3bd5f;margin-left:6px;vertical-align:middle}
+#scenarios{background:color-mix(in srgb,var(--sky) 10%,var(--bg))}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section class="band sec" id="scenarios">
+ <div class="wrap">
+  <h2>Scenarios</h2>
+  <p class="lead">Late-war crises roll once per life (about 20% total, +5% for every crisis-free war you finish, more with an Avenger). Once you have lived through one, a switch for it unlocks in “Before You Are Born”: Natural, Always or Off. Any crisis set to Always blocks the others.</p>
+  <div class="cols">
+   <div class="box"><h3>The False Holy Grail War</h3><p>You get an invitation to Silver Valley, a desert city. The seven teams on the overseer’s board are bait; seven hidden “True” teams summoned by the Agency fill the Grail. Hidden boss: Alcides (True Archer).</p><ul><li>Roughly 1 in 10 lives naturally; 50% if born in Silver Valley.</li><li>Finish one (not dying or refusing) to unlock its switch.</li><li>Agency route: accept the Development Corporation letter (ages 14–40, born in Silver Valley), then the Agency trainee chain.</li><li><b>The Roommate</b>: get close to your Agency roommate, turn your back at the plaza blueprint, keep him alive as an ally, yield him the Grail.</li></ul></div>
+   <div class="box"><h3>Black Grail</h3><p>The Grail is corrupted mid-war. Mud floods two districts, fallen Servants return as black shadows, and the Black Grail’s Avenger guards the cup.</p><ul><li>Each shadow you kill grants a Command Spell from the overseer.</li><li>“The Grail’s Call” drains your Servant’s Trust; an Avenger may try to walk to the Grail — hold them with a Command Spell.</li><li>Endings: seal it, break it with a Noble Phantasm, or wish anyway (dark version of the wish, with a city-wide cost).</li><li>Turn it Off for a clean wish once unlocked.</li></ul></div>
+   <div class="box"><h3>Beast III/R (Kiara)<span class="pill">locks the wish</span></h3><p>A nun hunts the Grail and Sessyoin Kiara descends. BB arrives from the moon to seal the Grail. Winning this route does not give you a normal wish.</p><ul><li>Beating Kiara with BB: “The Cup That Went to the Moon”.</li><li>Rare: beat her without BB, or without recovering a Karma Phage.</li><li>Set it Off if you are going for a wish ending.</li></ul></div>
+   <div class="box"><h3>BB and the moon route</h3><p>BB, Meltryllis and Passionlip are moon-gated: no relic or normal summon can call them.</p><ul><li>Summon with <b>no catalyst</b> on a full-moon night (about 1 war in 8).</li><li>BB hijacks the circle 2.5% of the time (5% with the “moon promise” carried from a previous life); one in three hijacks is an Alter Ego instead.</li><li>Moon Cancer can also appear as a special enemy seat on full moons.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="starts">
+ <div class="wrap">
+  <h2>Special starts</h2>
+  <p class="lead">Your background is rolled when a new life begins. These five are the rare ones, each with its own events and achievements. Odds shown are for a random roll (12 backgrounds in total).</p>
+  <div class="cols">
+   <div class="box"><h3>A made child (Homunculus)<span class="pill">≈4%</span></h3><p>You wake in a glass tube in an alchemist’s workshop with a number, not a name. Counts as a magus family, so relic hunting works. Starts with the Alchemy art, high circuits, +Will and +Knowledge.</p><ul><li>Age 7–9 “You needed a name”: pick <b>Choose it yourself</b> → achievement <b>A name, not a number</b>.</li><li>Your body runs down with age; warning messages appear late in life. Living past 40 → <b>A winter outside the glass</b>.</li><li>Win the Grail and wish to become human → <b>A human body</b>.</li><li>Alchemy level 3: a homunculus acts as your familiar for scouting.</li><li>Kids you have are born with +1 circuit.</li></ul></div>
+   <div class="box"><h3>A Dead Apostle (vampire)<span class="pill">≈5%</span></h3><p>You arrive in the city by night train, already an adult (looks 18–35, really much older). The war comes 8–20 years later. Counts as a magus.</p><ul><li>Thirst nights: <b>Endure it</b> (Health −4, Spirit −3, Hunger builds) or <b>Drink</b> (heals, but Bond −3, cruel lean and rumours). Hunger at 3 means a frenzy.</li><li>Never drink human blood and still win → <b>Before the sun rises</b>. Buying blood (Wealth 25+) helps you hold out.</li><li>Win and wish “Walk in the sunlight again” → <b>Back into the sunlight</b> (become human).</li><li>Others: <b>Crimson rank</b> (rank 3), <b>This city’s night</b> (domain over 85), <b>The one you shared blood with</b> (with a human spouse).</li></ul></div>
+   <div class="box"><h3>Child of a mixed-blood clan<span class="pill">≈5%</span></h3><p>An ancestor mixed blood with a beast, an oni or a water spirit. From age 16 your blood can “boil” before the war.</p><ul><li>Choices: <b>Hold it down</b> (Will −3, Health −2), <b>Leave it alone</b> (Inversion +1, stronger Demon Blood), or <b>Take the family medicine</b> (Inversion −1, Wealth −5, needs bond with the head 50+).</li><li>Inversion 2 gives a warning; Inversion 3 ends the run badly — stop there.</li><li>Achievements: <b>Closing the red eyes</b> (never invert), <b>Head of the family</b>, <b>Purified blood</b> (Grail wish).</li></ul></div>
+   <div class="box"><h3>Atlas Institute alchemists<span class="pill">≈5%</span></h3><p>A calculation-obsessed magus family. Knowledge raises Thought Partition (stage 1 at 40, 2 at 60, 3 at 80).</p><ul><li><b>A mind in three</b>: reach stage 3 (Knowledge 80+).</li><li><b>A wrong calculation</b>: wish on the Grail to prove the calculation wrong.</li><li><b>A day without calculation</b>: take the day off counting.</li></ul></div>
+   <div class="box"><h3>A family that serves a noble house<span class="pill">≈5%</span></h3><p>Your family guards a magus house’s gate; the heir’s life comes first.</p><ul><li><b>On the same side</b>: stay allied with the heir to the end of the war.</li><li><b>The last order</b>: refuse your master’s order and win.</li><li><b>The one who guarded the door</b>: end your life on the path of service.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="tips">
+ <div class="wrap">
+  <h2>Key events and tips</h2>
+  <p class="lead">What actually decides who you get and whether they stay — taken from the game’s own code.</p>
+  <div class="cols">
+   <div class="box"><h3>Catalyst search (relic hunt)</h3><ol><li>Only magus backgrounds: eldest or second child of a prestigious magus family, fallen magus family, Holy Church household, exorcist house.</li><li>Set the yearly focus to <b>Relic hunt from age 14</b> (+10–15 clues a year; exorcists +3 in East Asia).</li><li>Age 14 vault event: “Copy it all, start to finish” (+15 clues).</li><li>30 clues: pick the region. 60 clues: pick the group. 100 clues: candidates appear.</li><li>Roll: Knowledge + Mana + luck ≥ about 89. A near miss gives another relic from the same group.</li><li>“Not now” holds the search a year and re-rolls the candidates.</li></ol></div>
+   <div class="box"><h3>Avengers and Rulers</h3><p>Their relics only appear in the candidate list once your leaning is 3+ (Vengeance for Avengers, Justice for Rulers). With the relic, the chance is 10% + 10% per point (max 90%).</p><ul><li>Vengeance: repay a betrayer (+3), back down to a rival family (+2), lose the heir contest (+2), fight back or endure bullies (+1), lose a duel (+1).</li><li>Without a relic: leaning 5+ gives a small chance of a random Avenger/Ruler.</li></ul></div>
+   <div class="box"><h3>Random relic events</h3><p>Flea markets, inheritances, digs, museum storerooms and auctions hand out relics for the seven normal classes only. You can hold three. Take the ones you want and pass on the rest.</p></div>
+   <div class="box"><h3>Bond Summoning</h3><p>Every Servant you have contracted joins the Bond Summoning list. Pick them on the home screen, then choose “Bond Summoning” at the catalyst step. The chance grows with how close you were (Trust reached 90+ took Jeanne Alter to “Always”).</p></div>
+   <div class="box"><h3>Keeping your Servant (the wish)</h3><ul><li>“Let them remain in this world” needs <b>Trust 60+</b> at the Grail.</li><li>A black Grail grants the dark version.</li><li>Trust: walk the city by day, talk at night, pick choices matching their values (shown as “valued Freedom/Ambition highly”). Each Command Spell and every “Grail’s Call” costs Trust; dawn drains 1–2 with poor compatibility.</li><li>Write your own wish in the box when they ask what you’ll wish for.</li></ul></div>
+   <div class="box"><h3>Life after the war</h3><ul><li>Papers: forge them for 10 Wealth (keep some!) — needed to marry.</li><li>Romance: answer the name scene “heart and all”, accept the confession → Lovers → wedding.</li><li>Kids: up to 3 (bear or adopt), second child 45%, third 40%, once the youngest is 2+.</li><li>“Set magecraft aside” switches focus to People; “Report that winter” gives +10 Wealth.</li></ul></div>
+   <div class="box"><h3>Battle</h3><ul><li>Command Spell “Win” + Noble Phantasm finishes a hurt strong enemy.</li><li>Under 50 HP: Withdraw; if it fails, “Come back”.</li><li>“Aim for the weakness” uses Knowledge — great with 80+.</li><li>“Target the enemy magus” can end a fight instantly, but some Masters set traps.</li><li>Holy Church: Baptism Rite weakens shadows and Avengers.</li></ul></div>
+  </div>
+ </div>
+</section>
+<footer><div class="wrap">Unofficial fan guide to “The Night the Grail Fills” (an unofficial fan game). Data read from the game’s code on 6 December 2026; names and relics may change with patches. Character links open the Fate/Grand Order fandom wiki search. Portraits load live from the game's own site.</div></footer>
+
+<script>
+{
+const R=["Greece & Rome","Celts & Britain","The North & Medieval Europe","The Orient & India","The Americas","East Asia","The Early Modern & Modern Age"];
+const CL={sword:["Saber","#2f6fd6"],bow:["Archer","#c8423a"],lance:["Lancer","#1d9a8a"],rider:["Rider","#c98b17"],caster:["Caster","#7a4fd0"],shadow:["Assassin","#4b5163"],berserk:["Berserker","#a3243a"],judge:["Ruler","#b99a3f"],avenger:["Avenger","#5c1325"],moon:["Moon Cancer","#d0539c"],ego:["Alter Ego","#4c94d8"],beast:["Beast","#20131c"]};
+// id,class,name,title,from,stats,NP,relic,region index(-1 none),group,traits,wish,leaning
+const D=[
+["sigurd","sword","Sigurd","Dragon-Slaying Hero","Norse mythology","A+ B A+ C E","Bellverk Gram","A scorched fragment of a ring",2,"Germanic Heroic Lore","Honor, Compassion","To meet her again while remembering her to the end"],
+["siegfried","sword","Siegfried","Dragonslayer","The Nibelungenlied","B+ B A C E","Balmung","A single dragon scale",2,"Germanic Heroic Lore","Loyalty, Compassion","To do something, just once, that nobody asked of me"],
+["lancelot","berserk","Lancelot","Knight of the Black Mist","Arthurian legend","A A+ A C B","A Knight Does Not Die Empty-Handed","A silver spur eaten away by lake water",1,"Arthurian legend","Loyalty, Compassion","To be punished by the king"],
+["arjuna","bow","Arjuna","Third of the Pandavas","Mahabharata","A B B B A++","Gandiva","A worn bowstring thread",3,"Indian Epics and Myth","Honor, Compassion","An answer for the heart that wanted to lay down the bow"],
+["robin","bow","Robin Hood","Outlaw of Sherwood","English folklore","C B C B B","Rain of Arrows of Sherwood","Oak-leaf arrow fletching",1,"Outlaws and Seas of England","Freedom, Compassion","That the forest belong to no one"],
+["atalanta","bow","Atalanta","Huntress of Arcadia","Greek mythology","D A E B C","Arrows of Artemis","A fragment of the Calydonian Boar's tusk",0,"The Voyage of the Argo","Freedom, Compassion","A world where no child is abandoned"],
+["cuchulainn","lance","Cú Chulainn","Hound of Ulster","Ulster Cycle","B A C C E","Gáe Bolg","The belt that bound him to the pillar",1,"Celtic mythology","Freedom, Honor","A fight I can stand and fight to the end"],
+["hector","lance","Hector","Shield of Troy","The Iliad","B A B B B","Troy's Last Defense","Horsehair plume of a bronze helm",0,"The Trojan War and the Homecomings","Loyalty, Compassion","That my son survives"],
+["leonidas","lance","Leonidas I","King of Sparta","Herodotus' Histories","B D A C C","Phalanx of the Three Hundred","A rusted spearhead from Thermopylae",0,"Greek Histories","Loyalty, Honor","That those who fought in that pass be remembered by name"],
+["alexander","rider","Iskandar","King of Conquerors","Ancient Greek histories","B D A C A+","Charge of Bucephalus","A silver coin bearing the king's face",0,"Greek Histories","Ambition, Freedom","To gain a body of his own and stand in this world once more"],
+["boudica","rider","Boudica","Queen of the Iceni","Roman histories","C C B+ D D","Chariot of Vengeance","A bronze chariot ornament",0,"Roman Histories and Founding Myths","Compassion, Freedom","A land where my daughters can live without fear"],
+["achilles","rider","Achilles","Hero of Phthia","The Iliad","B+ A+ A C D","Chariot of Divine Horses","A bronze fragment of Hephaestus's shield",0,"The Trojan War and the Homecomings","Honor, Ambition","The day Patroclus doesn't borrow my armor"],
+["medea","caster","Medea","Witch of Colchis","Greek tragedy","E C D A+ B","Spell of the Golden Fleece","A single golden strand of fleece",0,"The Voyage of the Argo","Ambition","A ship bound for home"],
+["merlin","caster","Merlin","Prophet of Britain","Arthurian legend","B D E A C","The Endless Tower","A moss-covered oak branch",1,"Arthurian legend","Freedom","To see how the story ends"],
+["paracelsus","caster","Paracelsus von Hohenheim","Wandering Alchemist","History of Renaissance medicine","D C E A B","Sword of Azoth","A fragment of the red stone once set in its hilt",6,"Scholars and Inventors","Ambition, Compassion","A single medicine that cures every disease"],
+["jingke","shadow","Jing Ke","Assassin Who Crossed the Yi","Records of the Grand Historian","D A E E D","Dagger Revealed at the Map's End","A cold stone from the Yi River",5,"Chinese Histories","Loyalty, Honor","That the dagger reach just one hand's breadth further"],
+["heracles","berserk","Heracles","Hero of the Twelve Labors","Greek mythology","A+ A A A B","Nine Lives","The pelt of the Nemean Lion",0,"The Voyage of the Argo","Compassion, Honor","To bring back the children lost to madness"],
+["spartacus","berserk","Spartacus","Gladiator Rebel","Roman histories","A D EX E D","Chain Breaker","A rusted shackle ring",0,"Roman Histories and Founding Myths","Freedom, Compassion","That every chain be broken"],
+["lubu","berserk","Lu Bu Fengxian","Fierce General of the Sky Piercer","Tales of the Three Kingdoms","A+ B+ A+ C+ C+","Sky Piercer Frenzy","A red pheasant feather",5,"The Three Kingdoms","Ambition","To bow my head to no one"],
+["dantes","avenger","Edmond Dantès","Escapee of the Château d'If","The Count of Monte Cristo","B C A+ B -","Escape from the Château d'If","A broken spoon that dug through a prison wall",6,"Revolution and Napoleon","Ambition, Compassion","To learn again how to wait and to hope","Vengeance"],
+["salieri","avenger","Antonio Salieri","Court Kapellmeister of Vienna","Pushkin's play and Viennese rumor","B A C C B","The Client in Grey","A yellowed sheet of staff paper",6,"Artists","Ambition, Honor","Proof that the rumors were lies","Vengeance"],
+["jeanne","judge","Jeanne d'Arc","Saint of Orléans","Records of the Hundred Years' War","B A B A C","Banner of Orléans","A scorched scrap of banner cloth",2,"The Hundred Years' War","Compassion, Loyalty","Nothing. What I've been given is enough","Justice"],
+["qinshihuang","judge","Qin Shi Huang","The First Emperor","Records of the Grand Historian","B+ B+ B+ B+ B+","The Great Wall","A fragment of the Imperial Seal, split in two",5,"Chinese Histories","Ambition, Honor","A body that cannot die","Justice"],
+["artoria","sword","Artoria Pendragon","King of Knights","Arthurian legend","B B B A A+","Excalibur","A fragment of a scabbard gleaming gold",1,"Arthurian legend","Honor, Loyalty","To choose a different king who could save Britain"],
+["nero","sword","Nero Claudius","Fifth Emperor of Rome","Roman histories","D A D B A","Golden Theater","A rose embroidered in gold thread",0,"Roman Histories and Founding Myths","Ambition, Compassion","To be loved by the citizens of Rome once more"],
+["gawain","sword","Gawain","Knight of the Sun","Arthurian legend","B+ B+ B+ A A","Galatine","A thread from the green girdle",1,"Arthurian legend","Loyalty, Honor","This time, to serve the king at his side to the end"],
+["mordred","sword","Mordred","Knight of Treachery","Arthurian legend","B+ B A B D","Clarent","A helm ornament rusted red",1,"Arthurian legend","Ambition, Freedom","To try my hand at the sword in the stone"],
+["altera","sword","Altera","Scourge of God","Chronicles of the Huns","B A A B A","Photon Ray","A shard of a sword stained three colors",2,"Eastern European histories","Ambition, Compassion","To leave behind one thing I don't have to destroy"],
+["charlemagne","sword","Charlemagne","King of the Paladins","Legends of Charlemagne","A B C A A","Joyeuse","A hilt ornament with twelve notches",2,"Tales of Chivalry","Honor, Freedom","A story that ends with everyone smiling"],
+["bedivere","sword","Bedivere","Knight of the Silver Arm","Arthurian legend","A A+ B C B","Airgetlám","A silver finger joint wet with lake water",1,"Arthurian legend","Loyalty, Compassion","To return the sword to my king"],
+["okita","sword","Okita Souji","Captain of the Shinsengumi First Unit","Bakumatsu records","C A+ E E D","Mumyou Sandanzuki","A fragment of haori embroidered with 誠",5,"The Late Shogunate and the Edo Uprisings","Loyalty, Honor","To fight until the very end"],
+["musashi","sword","Miyamoto Musashi","Master of the Two-Sword Style","The Book of Five Rings","B B B E B","Kurikara Tenshou","Splinters of two wooden swords",5,"Lore of the Sword Masters","Freedom, Honor","A level of swordsmanship I have yet to see"],
+["rama","sword","Rama","Prince of Kosala","Ramayana","A A+ B B B","Brahmastra","Scorched fur of a golden deer",3,"Indian Epics and Myth","Honor, Compassion","To meet Sita again"],
+["richard","sword","Richard I","The Lionheart","Crusade chronicles","B EX B B C","Excalibur","A shield fragment bearing a lion crest",2,"Saints, Crusades and Byzantium","Honor, Ambition","To set out again on the crusade I never finished"],
+["emiya","bow","EMIYA","Nameless Guardian","The end of a certain magus","D C C B E","Unlimited Blade Works","A cracked red gemstone pendant",-1,"","Compassion, Honor","To erase the young self who tried to be an ally of justice"],
+["gilgamesh","bow","Gilgamesh","King of Heroes","Epic of Gilgamesh","B B B A A","Enuma Elish","The fossil of the first serpent to shed its skin",3,"Mesopotamian mythology","Ambition, Freedom","The Grail was my treasure to begin with"],
+["chiron","bow","Chiron","Wise Centaur","Greek mythology","B A+ B B C","Antares Snipe","A centaur's worn bowstring",0,"Monsters and Demigods of Myth","Compassion, Loyalty","That my students live on safely"],
+["arash","bow","Arash","Great Hero of Persia","Persian lore","B B+ A E D","Stella","The arrowhead of an archer whose body shattered",3,"Persian lore","Compassion, Loyalty","That the people beyond the border live with smiles too"],
+["tristan","bow","Tristan","Knight of Sorrow","Arthurian legend","B A B B E","Failnaught","A single broken harp string",1,"Arthurian legend","Compassion, Freedom","To apologize to my king for what I said that day"],
+["nobunaga","bow","Oda Nobunaga","Demon King of the Sixth Heaven","Shinchō Kōki","C C B B B","Three Thousand Worlds","A scorched scrap of a Nanban cloak",5,"Sengoku-era records","Ambition, Freedom","To seize the realm once more"],
+["tomoe","bow","Tomoe Gozen","Warrior Woman of Kiso","The Tale of the Heike","C C D B A","Om Arolik Sowaka","An archer's thumb ring painted with a flame pattern",5,"The Tale of the Heike","Loyalty, Compassion","To fight beside Lord Yoshinaka again"],
+["tesla","bow","Nikola Tesla","Genius of Lightning","History of modern science","D C C B D","System Keraunos","A burnt-out length of coil",6,"Scholars and Inventors","Ambition, Compassion","Free electricity for all humanity"],
+["napoleon","bow","Napoléon","Emperor of the French","Modern European history","D A C E B","Arc de Triomphe","A feather from a bicorne hat",6,"Revolution and Napoleon","Ambition, Compassion","To show people the possibilities they hope for"],
+["orion","bow","Orion","The Moon Goddess and the Hunter","Greek mythology","D B C A A+","Tri-Star Amore Mio","A silver arrow steeped in moonlight",0,"Monsters and Demigods of Myth","Freedom, Compassion","To be with my darling forever"],
+["superorion","bow","Super Orion","Son of Poseidon","Greek mythology","A B+ A C A","Artemis Agnos","The sandals of a hunter who walked across the sea",0,"Monsters and Demigods of Myth","Freedom, Ambition","To go on one proper hunt without Artemis"],
+["diarmuid","lance","Diarmuid Ua Duibhne","The Shining Face","Fenian Cycle","B A+ C D E","Gáe Dearg & Gáe Buidhe","Cord tassels from the red spear and the yellow spear",1,"Celtic mythology","Loyalty, Honor","This time, to be truly loyal to my lord"],
+["karna","lance","Karna","Son of the Sun","Mahabharata","B A C B D","Vasavi Shakti","A single scale from golden armor",3,"Indian Epics and Myth","Honor, Compassion","None. Answering the summons is enough"],
+["vlad","lance","Vlad III","Voivode of Wallachia","Eastern European histories","C B C A D","Kazikli Bey","The tip of a rusted stake",2,"Eastern European histories","Loyalty, Honor","To clear my name of being called a devil"],
+["elizabeth","lance","Elisabeth Báthory","Blood Countess","Hungarian records","C E D A B","Báthory Erzsébet","A cracked hand mirror",2,"Eastern European histories","Ambition, Freedom","To be loved for a real song"],
+["enkidu","lance","Enkidu","One Born of Clay","Epic of Gilgamesh","? ? ? ? ?","Enuma Elish","A handful of earth from the walls of Uruk",3,"Mesopotamian mythology","Loyalty, Compassion","That my friend no longer be lonely"],
+["scathach","lance","Scáthach","Queen of the Land of Shadows","Ulster Cycle","B A A C D","Gáe Bolg Alternative","A red cloth hung on the gate of the Land of Shadows",1,"Celtic mythology","Honor, Freedom","To meet someone who can kill me"],
+["romulus","lance","Romulus","Founding King of Rome","Roman founding myth","B A A C B","Magna Voluisse Magnum","A copper bell of the child who nursed from a wolf",0,"Roman Histories and Founding Myths","Ambition, Compassion","That all roads lead back to Rome"],
+["brynhild","lance","Brynhild","Valkyrie","Norse mythology","B+ A A C E","Brynhild Romantia","A ring taken from within the ring of fire",2,"Germanic Heroic Lore","Compassion, Loyalty","To meet Sigurd again, and this time not kill him"],
+["qinliangyu","lance","Qin Liangyu","Woman General of the Ming","History of Ming","C A B D A","Poems Bestowed by the Chongzhen Emperor","Tassel of a white-shafted spear",5,"Chinese Histories","Loyalty, Honor","This time, to protect my country to the end"],
+["fionn","lance","Fionn mac Cumhaill","Captain of the Fianna","Fenian Cycle","B+ A+ B C C","Mac an Luin","A scale from the Salmon of Wisdom",1,"Celtic mythology","Freedom, Ambition","To repay my debt to Diarmuid"],
+["medusa","rider","Medusa","Monster of the Shapeless Isle","Greek mythology","B A D B E","Bellerophon","A white feather from Pegasus",0,"Monsters and Demigods of Myth","Compassion, Loyalty","To live quietly with my sisters"],
+["drake","rider","Francis Drake","Voyager of the Storm","Records of the Age of Discovery","D B C E EX","Golden Wild Hunt","A ship's nail engraved with a golden deer",1,"Outlaws and Seas of England","Freedom, Ambition","To sail to the end of the world"],
+["astolfo","rider","Astolfo","Paladin of Charlemagne","Orlando Furioso","D B D C A+","Hippogriff","A glass bottle brought back from the moon",2,"Tales of Chivalry","Freedom, Compassion","Nothing really! As long as it's fun!"],
+["georgios","rider","Georgios","Dragon-Slaying Saint","The Golden Legend","D C++ A+ D A+","Ascalon","A cross insignia soaked in dragon's blood",2,"Saints, Crusades and Byzantium","Honor, Compassion","Peace for everyone"],
+["teach","rider","Edward Teach","Blackbeard","Pirate records","B+ E A D C","Queen Anne's Revenge","A length of fuse once stuck in a beard",1,"Outlaws and Seas of England","Ambition, Freedom","To become a legendary pirate everyone envies"],
+["ozymandias","rider","Ozymandias","The Sun King","Egyptian histories","C B C A A+","Ramesseum Tentyris","A stone tablet fragment carved with the sun",3,"Egypt","Ambition, Honor","To rule the world by my radiance once more"],
+["medb","rider","Queen Medb","Queen of Connacht","Ulster Cycle","E B E C EX","Chariot My Love","A silver box holding a piece of cheese",1,"Celtic mythology","Ambition, Freedom","To make Cú Chulainn mine"],
+["ushiwaka","rider","Ushiwakamaru","Prodigy of the Genji","The Tale of the Heike","D A+ C B A","Dan-no-ura Hassoutobi","A tengu's feather fan from Mount Kurama",5,"The Tale of the Heike","Loyalty, Ambition","To be acknowledged by my elder brother"],
+["ivan","rider","Ivan the Terrible","The Terrible","Russian histories","B+ D A+ C B","Zver' Krestnyy Khod","The finial of a golden staff",2,"Eastern European histories","Ambition, Honor","To protect Rus forever"],
+["odysseus","rider","Odysseus","King of Ithaca","The Odyssey","C D A+ B+ EX","Troia Hippos","A splinter of the wooden horse",0,"The Trojan War and the Homecomings","Loyalty, Ambition","To return home to Ithaca"],
+["hippolyta","rider","Hippolyta","Queen of the Amazons","Greek mythology","B A B C D","Hybrin Anatrepon Erinyes","A metal ornament fallen from the war god's belt",0,"Monsters and Demigods of Myth","Honor, Freedom","That my Amazon sisters run free again"],
+["gilles","caster","Gilles de Rais","Bluebeard","French records","D D E C E","Prelati's Spellbook","A thread from a saint's scorched banner",2,"The Hundred Years' War","Ambition, Compassion","To bring Jeanne back to life"],
+["tamamo","caster","Tamamo-no-Mae","Nine-Tailed Fox","Japanese folklore","E B E A D","Suiten Nikkou Amaterasu","A charm woven from fox tail fur",5,"Yokai Lore","Compassion, Loyalty","To become a good wife"],
+["andersen","caster","Hans Christian Andersen","Fairy-Tale Author","History of Danish literature","E E E EX E","Märchen Meines Lebens","A manuscript page smeared with ink",6,"Artists","Freedom, Compassion","None. Just extend my manuscript deadline"],
+["shakespeare","caster","William Shakespeare","Playwright","History of English literature","E D E C++ B","First Folio","The torn title page of the first collected works",6,"Artists","Freedom, Ambition","To see the greatest story with my own eyes"],
+["davinci","caster","Leonardo da Vinci","Universal Genius","History of Renaissance art","E C E A+ B","Uomo Universale","A note written in mirror script",6,"Artists","Freedom, Compassion","To find out everything I don't yet know"],
+["nitocris","caster","Nitocris","Queen Pharaoh","Herodotus' Histories","E C E A B+","Anpu Neb Ta Djeser","A mirror fragment carved with the god of the underworld",3,"Egypt","Honor, Loyalty","To be worthy of being a pharaoh"],
+["mozart","caster","Wolfgang Amadeus Mozart","Child Prodigy","Viennese music history","D B E B+ D","Requiem for Death","An ink-stained Requiem score",6,"Artists","Freedom, Compassion","To write one more beautiful piece of music"],
+["sanzang","caster","Xuanzang Sanzang","Great Monk of Journey to the West","Journey to the West","E B D A+ EX","Gogyousan: Palm of Shakyamuni","A single golden circlet",5,"Chinese Novels and Martial Arts","Compassion, Freedom","To save everyone"],
+["circe","caster","Circe","Witch of Aiaia","The Odyssey","E D B A+ A","Metabo Piglets","A silver brooch shaped like a pig",0,"The Trojan War and the Homecomings","Ambition, Compassion","To meet Odysseus again someday"],
+["avicebron","caster","Avicebron","Golem Master","Medieval Jewish philosophy","E D E A B","Golem Keter Malkuth","A clay tablet inscribed with Hebrew letters",3,"The Old Testament and Jewish Lore","Ambition","To mold Adam, the first man, with my own hands"],
+["prelati","caster","François Prelati","Illusionist","French records","E C D A B","Grand Illusion","A card drawn with an inverted pentagram",2,"The Hundred Years' War","Freedom, Ambition","To see one more thing that astonishes the world"],
+["kojiro","shadow","Sasaki Kojirou","Nameless Swordsman","Legend of Ganryujima","C A+ E E A","Tsubame Gaeshi","The tsuba of the long sword Monohoshizao",5,"Lore of the Sword Masters","Freedom, Honor","A match against a strong opponent"],
+["cursedarm","shadow","Cursed Arm Hassan","Head of the Assassin Order","Lore of the Assassin Order","B A C C E","Zabaniya: Delusional Heartbeat","Cloth from a bandaged right arm",3,"Lore of the Assassin Order","Loyalty, Ambition","To leave my own name behind"],
+["hundred","shadow","Hundred-Faced Hassan","Hundred Faces","Lore of the Assassin Order","C A D C E","Zabaniya: Delusional Illusion","A shard of a white skull mask",3,"Lore of the Assassin Order","Loyalty","To make my divided selves one"],
+["serenity","shadow","Serenity","Dancer of Poison","Lore of the Assassin Order","D A+ D C A","Zabaniya: Delusional Poison Body","A hair tie woven from poisonous herbs",3,"Lore of the Assassin Order","Compassion, Loyalty","To touch someone"],
+["kinghassan","shadow","King Hassan","The First Hassan","Lore of the Assassin Order","B B A E E","Azrael","A shard of black iron engraved with the evening bell",3,"Lore of the Assassin Order","Honor, Loyalty","None. I only cut down those for whom the bell tolls"],
+["semiramis","shadow","Semiramis","Empress of Assyria","Assyrian lore","E D D A A","Hanging Gardens of Babylon","A silver poison vial with a dove feather tucked in it",3,"Mesopotamian mythology","Ambition","To rule the world"],
+["jack","shadow","Jack the Ripper","Killer in the Fog","The Whitechapel murders, London","C A C C E","Maria the Ripper","A scrap of newspaper from a foggy night",6,"Modern Novels and Ghost Stories","Freedom, Compassion","To go back inside mother"],
+["lishuwen","shadow","Li Shuwen","Divine Spear","Lore of Bajiquan","C A+ D E E","No Second Strike","A long spear with a worn spearhead",5,"Chinese Novels and Martial Arts","Honor, Freedom","To see the end of the martial path"],
+["sanson","shadow","Charles-Henri Sanson","Executioner of Paris","Records of the French Revolution","D C D D A","La Mort Espoir","A rust flake from a guillotine blade",6,"Revolution and Napoleon","Compassion, Honor","That people grow a little happier at the end"],
+["shuten","shadow","Shuten-Douji","Oni of Mount Ooe","Japanese folklore","A B B A+ D","Senjibankou Shinben Kidoku","A fragment of a red sake cup",5,"Raikou and the Oni","Freedom, Ambition","Good sake and fun games"],
+["frankenstein","berserk","Frankenstein","The Created Bride","Frankenstein; or, The Modern Prometheus","C D B D B","Blasted Tree","A single burnt-out bolt",6,"Modern Novels and Ghost Stories","Compassion, Freedom","To find a companion like me"],
+["asterios","berserk","Asterios","Bull of the Labyrinth","Greek mythology","A++ C A++ D E","Chaos Labyrinthos","A stone fragment from the labyrinth wall",0,"Monsters and Demigods of Myth","Compassion, Freedom","That someone call me by name"],
+["darius","berserk","Darius III","King of Persia","Ancient Persian histories","A B A+ E D","Athanatoi Ten Thousand","A spearhead of the Immortals",3,"Persian lore","Honor, Ambition","To face Iskandar again"],
+["beowulf","berserk","Beowulf","Monster Hunter","Beowulf","A C A D A","Grendel Buster","Grendel's claw",2,"Germanic Heroic Lore","Honor, Freedom","The greatest fight"],
+["kintoki","berserk","Sakata Kintoki","Golden","Japanese folklore","A+ B B C C","Golden Spark","The cord tassel of a golden axe",5,"Raikou and the Oni","Loyalty, Compassion","A golden life"],
+["raikou","berserk","Minamoto-no-Raikou","Oni-Slaying Warrior","Japanese folklore","A D B A C","Goou Shorai: Tenmou Kaikai","A bow tip marked with a lightning pattern",5,"Raikou and the Oni","Compassion, Loyalty","To protect the children"],
+["ibaraki","berserk","Ibaraki-Douji","Oni of Mount Ooe","Japanese folklore","B C A+ C B","Rashoumon Daienki","The silk that once wrapped a severed arm",5,"Raikou and the Oni","Freedom, Ambition","To restore the dignity of the oni"],
+["penthesilea","berserk","Penthesilea","Queen of the Amazons","Greek mythology","A+ C B+ A D","Outrage Amazon","The broken spear of an Amazon queen",0,"The Trojan War and the Homecomings","Honor, Ambition","To bring down Achilles with my own hands"],
+["hijikata","berserk","Hijikata Toshizo","Vice-Commander of the Shinsengumi","Bakumatsu records","C C C E D","Shinsengumi","A fragment of the 誠 banner",5,"The Late Shogunate and the Edo Uprisings","Loyalty, Honor","That the Shinsengumi has not yet lost"],
+["caligula","berserk","Caligula","Mad Emperor","Roman histories","A+ B+ B+ D+ D+","Flucticulus Diana","A gold coin bathed in moonlight",0,"Roman Histories and Founding Myths","Ambition, Compassion","To protect Nero"],
+["hessian","avenger","Hessian Lobo","The Wolf Who Was King","Seton's animal stories and Sleepy Hollow","A+ A+ B+ E D","Freiren Scharfrichter","A handful of grey wolf fur",6,"Modern Novels and Ghost Stories","Freedom, Ambition","To return to Blanca","Vengeance"],
+["kagekiyo","avenger","Taira-no-Kagekiyo","Vengeful Spirit of the Heike","The Tale of the Heike","D A+ A B B","Shogyou Mujou, Jousha Hissui","A fragment of the Heike's red banner",5,"The Tale of the Heike","Ambition","To cut down every last Genji","Vengeance"],
+["angra","avenger","Angra Mainyu","All the World's Evil","Zoroastrian lore","E A E D E+","Verg Avesta","A bandage inscribed with red tattoos",3,"Persian lore","Freedom, Compassion","Nothing. If I had to say — you lot being happy?","Vengeance"],
+["jalter","avenger","Jeanne d'Arc (Alter)","Dragon Witch","The shadow of the Hundred Years' War","A A C A+ E","La Grondement du Haine","A banner cloth scorched black",2,"The Hundred Years' War","Ambition, Freedom","Revenge on everything that burned me","Vengeance"],
+["amakusa","judge","Amakusa Shirou","Saint of Shimabara","Records of the Shimabara Rebellion","C B C A B","Twin Arm Big Crunch","A rosary bead engraved with a cross",5,"The Late Shogunate and the Edo Uprisings","Compassion, Ambition","The salvation of all humanity","Justice"],
+["holmes","judge","Sherlock Holmes","Great Detective","The Sherlock Holmes stories","D B+ C B A++","Elementary, My Dear","A magnifying glass dusted with pipe ash",6,"Modern Novels and Ghost Stories","Freedom, Honor","One more unsolved mystery","Justice"],
+["caenis","lance","Caenis","Spear of the Sea God","Greek mythology","A A B+ D B","Lapithai Kaineus","A spearhead fragment washed by the sea",0,"Monsters and Demigods of Myth","Freedom, Ambition","A body that never kneels to anyone again"],
+["quixote","lance","Don Quixote","Knight of La Mancha","Don Quixote","C C C C EX","Valiente Asalto","A chipped barber's basin",2,"Tales of Chivalry","Honor, Compassion","To become a knight worthy of Princess Dulcinea"],
+["percival","lance","Percival","Knight of the Holy Lance","Arthurian legend","B B A C B","Longinus Count Zero","The silver cup of the knight who saw the Grail",1,"Arthurian legend","Honor, Compassion","To sit at the Round Table with my comrades once more"],
+["kagetora","lance","Nagao Kagetora","Dragon of Echigo","Sengoku-era records","C C D+ C+ A","Bishamonten's Eight Aspect Rotating Formation","A war banner fragment bearing the character 毘",5,"Sengoku-era records","Honor, Freedom","I've never thought about anything other than winning"],
+["morgan","berserk","Morgan","Queen of Winter","Arthurian legend","C B E A+ B","Lordless Camelot","A droplet from a frozen lake",1,"The Fairy Realm of Britain","Ambition, Loyalty","To rule Britain with my own hands, this time for certain"],
+["shingen","rider","Takeda Shingen","Tiger of Kai","Sengoku-era records","B+ B+ C+ C C+","Fuurinkazan","A single thread from the Fuurinkazan war banner",5,"Sengoku-era records","Ambition, Loyalty","To raise my banner in Kyoto. This time, all the way"],
+["ptolemaios","bow","Ptolemaios","King of Alexandria","Records of the Ptolemaic dynasty","B C A A A++","Bibliotheke Basileiou","A stone fragment from the Lighthouse of Alexandria",3,"Egypt","Loyalty, Compassion","To recover every last one of the books that burned"],
+["kriemhild","berserk","Kriemhild","Widow of the Nibelungs","The Nibelungenlied","C++ C D A EX","Balmung Kriemhild","A linden leaf still bearing a bloodstain",2,"Germanic Heroic Lore","Loyalty, Ambition","That every last one of those who killed him pays the price"],
+["solomon","caster","Solomon","King of Magecraft","Books of Kings, Old Testament","E E B A++ A++","Ars Nova","The tenth ring",3,"The Old Testament and Jewish Lore","Compassion, Freedom","To become human"],
+["baobhan","bow","Baobhan Sith","Fairy Knight Tristan","The Fairy Realm of Britain","A A C B D","Fetch Failnaught","A single red high heel with a worn-down heel",1,"The Fairy Realm of Britain","Loyalty, Ambition","To be forgotten by no one, in the land my mother rules"],
+["barghest","sword","Barghest","Fairy Knight Gawain","The Fairy Realm of Britain","B+ A A C C","Black Dog Galatine","A shard of horn scorched by black flame",1,"The Fairy Realm of Britain","Honor, Compassion","To sever this body's hunger to devour the ones it loves"],
+["melusine","lance","Melusine","Fairy Knight Lancelot","The Fairy Realm of Britain","C B A+ A+ B","Innocence Arondight","A single scale shimmering in rainbow colors",1,"The Fairy Realm of Britain","Loyalty, Compassion","To watch over one person's light to the very end"],
+["muramasa","sword","Senji Muramasa","The Swordsmith","Records of the Kuwana swordsmiths of Ise","B D A E B","Tsumukari Muramasa","A short blade forged by the Muramasa school",5,"Lore of the Sword Masters","Honor, Compassion","To forge a sword that severs both grudges and fate"],
+["ishtar","bow","Ishtar","Goddess of Venus","Mesopotamian mythology","B B B EX A","An Gal Tā Kigal Shē","A lapis lazuli necklace once offered at the temple of Uruk",3,"Mesopotamian mythology","Ambition, Freedom","To make every beautiful thing in the world mine"],
+["ereshkigal","lance","Ereshkigal","Mistress of the Underworld","Mesopotamian mythology","A D B B B","Kur Kigal Irkalla","A clay tablet carved with the seven gates of the underworld",3,"Mesopotamian mythology","Honor, Compassion","To walk freely on the surface, even for just one day"],
+["lanling","sword","Prince of Lanling","The Masked General","The Book of Northern Qi","B A+ B D D","Lanling Wang Ru Zhen Qu","A cracked fragment of a demon-faced mask",5,"Chinese Histories","Loyalty, Honor","To be remembered for loyalty, not for my face"],
+["habetrot","rider","Habetrot","Guardian of Brides","The Fairy Realm of Britain","E B D C A+","Spinster Habetrot","A tiny spinning wheel and a skein of golden thread",1,"The Fairy Realm of Britain","Compassion, Freedom","To someday become someone's bride myself"],
+["quetzalcoatl","rider","Quetzalcoatl","The Feathered Serpent","Aztec mythology","B B+ B EX A+","Xiuhcoatl","A stone carving of a feathered serpent",4,"Aztec mythology","Compassion, Freedom","To see a world where people compete with smiles"],
+["kama","shadow","Kama","God of Love","Indian mythology","D B B+ A+ B","Kama Sammohana","A bow made from a sugarcane stalk",3,"Indian Epics and Myth","Freedom, Ambition","Maybe tormenting that couple who burned me, just a little?"],
+["sheba","caster","Queen of Sheba","The Queen of Riddles","The Book of Kings and Ethiopian tradition","D D C A A","Three Enigmas","An old chest that once held spices and gold",3,"The Old Testament and Jewish Lore","Ambition, Freedom","None. You can't sell the Grail, can you?"],
+["asclepius","caster","Asclepius","God of Medicine","Greek mythology","D B D A D","Resurrection Fraught Hades","A wooden staff with a serpent coiled around it",0,"The Voyage of the Argo","Compassion, Honor","To recreate the true resurrection medicine"],
+["constantine","rider","Constantine XI","The Last Emperor","Records of the Byzantine Empire","C C A D C","Theodosius Constantinus","A stone fragment from the Theodosian Walls",2,"Saints, Crusades and Byzantium","Honor, Loyalty","That the falling empire could have ended more peacefully"],
+["huyan","shadow","Huyan Zhuo","The Twin-Whip General","Water Margin","C+ A C D D","Empusa Chain Tempest","A pair of iron whips shaped like bamboo joints",5,"Chinese Novels and Martial Arts","Ambition, Loyalty","To be truly acknowledged by someone"],
+["lilith","berserk","Lilith","Witch of the Night","Mesopotamian and Jewish tradition","D+ B B+ A+ B","Isha Ra'ah","A black owl's feather",3,"Mesopotamian mythology","Freedom, Loyalty","Watching human-like humans to my heart's content?"],
+["yuyoku","shadow","Hassan of the Shadow Peak","Shadow of Death","Lore of the Assassin Order","D C C D E","Zabaniya: Meditation Nerve","An old shadow lantern whose flame has gone out",3,"Lore of the Assassin Order","Freedom, Compassion","I only wish to know whether my role has ended"],
+["nameless","shadow","The Nameless Assassin","The Fanatic","Lore of the Assassin Order","C A B C D","Zabaniya: Delusional Lineage","A cracked fragment of a skull mask",3,"Lore of the Assassin Order","Honor, Compassion","All I want is to not be ashamed before God"],
+["bb","moon","BB","Keeper of the Moon's Far Side","The Moon Cell, the Holy Grail of the Moon","C C C A++ EX","C.C.C.","A single red ribbon, faded at the ends",-1,"","Freedom, Loyalty","It's a secret. If you survive to the end, Senpai, I'll tell you"],
+["meltryllis","ego","Meltryllis","Alter Ego of Pleasure","Records of BB's Alter Egos","E A+ C A B","Saraswati Meltout","A single silver pointe shoe",-1,"","Freedom, Ambition","To be ruled by no one, and take what I want"],
+["passionlip","ego","Passionlip","Alter Ego of Love","Records of BB's Alter Egos","A+ C A B E","Brynhild Romantia","A small music box marked with deep claw scratches",-1,"","Loyalty, Compassion","To hold the one I love without hurting them"],
+["suzuka","sword","Suzuka Gozen","Daughter of the Fourth Heavenly Demon King","Legends of Mount Suzuka","D A D A B","Tenkiu","A scrap of red sword cord, hung as a phone charm",5,"Yokai Lore","Freedom, Compassion","To properly fall in love, this time around"],
+["tamamocat","berserk","Tamamo Cat","Avatar of a Single Fox Tail","Japanese folklore","B+ A E A B","Sansan Nikkou Gosuikyuu","A large cat-paw glove, scored with claw marks",5,"Yokai Lore","Loyalty, Compassion","To cook the finest meals for her master"],
+["emiya_alter","bow","EMIYA (Alter)","The Guardian Who Discarded His Ideal","The Executor, Fallen in Ruin","C D B B E","Unlimited Blade Works","A single spent casing from a bladed pistol",-1,"","Freedom, Ambition","Only to see the job he took through to the end"],
+["yamatotakeru","sword","Yamato Takeru","The Prince of the Eastern Campaign","Kojiki","A B C A+ A","Hakki Dotou","A grass sickle with a wet edge",5,"Kojiki and Japanese Myth","Honor, Freedom","To tell Ototachibana-hime the words he never said"],
+["zhouyu","bow","Zhou Yu","The Fair Lord Zhou of Jiangdong","Tales of the Three Kingdoms","C+ B B+ A B","Yoran Goku","A scorched zither string",5,"The Three Kingdoms","Loyalty, Honor","To fight beside Sun Ce to the very end"],
+["hiedanoare","caster","Hieda no Are","The Reciter of the Kojiki","Kojiki","E E E A+ A","Kugutsu Yuuen","A wooden tablet smudged with ink",5,"Kojiki and Japanese Myth","Ambition, Freedom","To record everything in the world forever"],
+["kougasaburou","shadow","Kouga Saburou","The Warrior Who Became a Serpent","Shintoshu","B+ A C+ C EX","Ibuki Daimyoujin Engi","Straw sandals caked with the soil of an underground land",5,"Kojiki and Japanese Myth","Freedom, Loyalty","To live to the end in human form"],
+["yoshinaka","sword","Minamoto no Yoshinaka","The Rising Sun General","The Tale of the Heike","A B C D A","Kurikara Touge","An ox horn still black with torch soot",5,"The Tale of the Heike","Honor, Compassion","To stay by Tomoe's side to the end"],
+["samson","berserk","Samson","The Nazirite Strongman","Book of Judges","A+ E A+ B D","Delilah","A lock of shorn hair",3,"The Old Testament and Jewish Lore","Compassion, Honor","To ask Delilah one more time"],
+["tamamoaria","rider","Tamamo Aria","One of the Nine Tails","Japanese folklore","C D B A EX","Kuudon Kaiki","A hair ornament with a jellyfish pattern",5,"Yokai Lore","Freedom, Ambition","To truly love someone, just once"],
+["ibuki","sword","Ibuki-Douji","The God of Mount Ibuki","Legends of Mount Ibuki","A+ C C EX D","Kusanagi no Tachi","A white snakeskin from Mount Ibuki",5,"Kojiki and Japanese Myth","Freedom, Ambition","To keep everything she likes close at hand"],
+["zhaoyun","rider","Zhao Yun","Zhao Zilong of Changshan","Tales of the Three Kingdoms","A A B+ D B","Lone Ride at Changban","A silver spearhead ornament",5,"The Three Kingdoms","Loyalty, Honor","To protect the child in his care to the very end"],
+["kishimojin","berserk","Kishimojin","Mother of Children","Buddhist Tales","C+ B+ B+ B A","Kokakuchou","A single pomegranate",5,"Yokai Lore","Compassion, Freedom","For every child to be happy"],
+["munenori","sword","Yagyu Munenori","The Shogun's Sword Instructor","Annals of the Tokugawa","B A++ D E B","Kenzen Ichinyo","A fan-shaped sword guard",5,"Lore of the Sword Masters","Loyalty, Honor","To prove, one last time, that sword and Zen are one"],
+["kiara","beast","Sessyoin Kiara","Beast III/R","The far side of the Moon","C B EX EX A","Heaven's Hole","",-1,"","Ambition","To melt everything into her own pleasure"]
+].map(a=>({id:a[0],c:a[1],n:a[2],ti:a[3],fr:a[4],s:a[5].split(' '),np:a[6],rel:a[7],rg:a[8],gp:a[9],tr:a[10],w:a[11],sp:a[12]||''}));
+
+const PIMG=id=>`<img src="https://holygrailwargame.cupnight.workers.dev/assets/portraits/${id}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kind=x=>x.c==='beast'?'boss':(x.c==='moon'||x.c==='ego')?'moon':x.sp?'lean':x.rg<0?'nosearch':'search';
+const ini=n=>n.replace(/\(.*\)/,'').split(/[\s-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+let cls='all';
+const order=['all','sword','bow','lance','rider','caster','shadow','berserk','judge','avenger','moon','ego','beast'];
+const chips=document.getElementById('chips');
+chips.innerHTML=order.map(k=>`<button class="chip" type="button" data-c="${k}" aria-pressed="${k==='all'}">${k==='all'?'All classes':CL[k][0]} <span>${k==='all'?D.length:D.filter(x=>x.c===k).length}</span></button>`).join('');
+
+function card(x){const [cn,col]=CL[x.c];const k=kind(x);const t={search:'',lean:'Needs '+x.sp,nosearch:'No search group',moon:'Full moon',boss:'Boss only'}[k];
+ return `<button class="card" type="button" data-id="${esc(x.id)}"><span class="sig" style="background:radial-gradient(circle at 35% 30%,${col}cc,${col} 60%,#000a)">${esc(ini(x.n))}${PIMG(x.id)}</span><b>${esc(x.n)}</b><small>${cn}</small>${t?`<span class="tag">${t}</span>`:''}</button>`}
+
+function render(){const q=document.getElementById('q').value.trim().toLowerCase();const h=document.getElementById('how').value;
+ const L=D.filter(x=>(cls==='all'||x.c===cls)&&(h==='all'||kind(x)===h)&&(!q||[x.n,x.ti,x.fr,x.rel,x.gp,R[x.rg]||'',CL[x.c][0]].join(' ').toLowerCase().includes(q)));
+ document.getElementById('grid').innerHTML=L.length?L.map(card).join(''):'<div class="empty">No servant matches that search.</div>';
+ document.getElementById('count').textContent=`Showing ${L.length} of ${D.length} servants`;}
+
+function howTo(x){const k=kind(x);const st=[];
+ if(k==='boss') return `<li>Not summonable. Sessyoin Kiara only appears as the Beast III/R boss in that scenario.</li>`;
+ if(k==='moon'){st.push(`Moon-gated: no relic, random event or normal summon can call ${esc(x.n)}.`);st.push(`Summon with <b>no catalyst</b> (“Place nothing”) on a full-moon night — about 1 war in 8.`);st.push(x.c==='moon'?`BB hijacks the circle 2.5% of the time (5% with the moon promise from a previous life).`:`When BB hijacks a full-moon circle (2.5%, or 5% with the moon promise), 1 in 3 times an Alter Ego answers instead.`);st.push(`Once contracted, try Bond Summoning in later lives.`);return st.map(s=>`<li>${s}</li>`).join('');}
+ st.push(`Catalyst: <b>${esc(x.rel)}</b>.`);
+ if(k==='search'||k==='lean') st.push(`Relic search (magus families only): region <b>${esc(R[x.rg])}</b> → group <b>${esc(x.gp)}</b>. Reach 100 clues, then roll Knowledge + Mana + luck ≥ about 89.`);
+ else st.push(`This servant has no relic-search group. The catalyst only comes from random relic events, otherwise a plain summon by luck.`);
+ if(k==='lean') st.push(`Hidden requirement: <b>${x.sp} 3+</b> before the relic shows up in the candidate list. With the relic, the summon succeeds 10% + 10% per ${x.sp} point (max 90%). ${x.sp} 5+ also gives a small chance with no relic at all.`);
+ else st.push(`Random relic events (flea markets, inheritances, digs, auctions) can also hand you this relic.`);
+ st.push(`Bond Summoning: once you have contracted ${esc(x.n)} in a past life, pick them on the home screen for a direct chance.`);
+ return st.map(s=>`<li>${s}</li>`).join('');}
+
+const dlg=document.getElementById('dlg');
+function open(id){const x=D.find(d=>d.id===id);if(!x)return;const [cn,col]=CL[x.c];const lab=['Strength','Endurance','Agility','Mana','Luck'];
+ document.getElementById('dbody').innerHTML=`<div class="dh"><span class="sig" style="background:radial-gradient(circle at 35% 30%,${col}cc,${col} 60%,#000a);flex:none">${esc(ini(x.n))}${PIMG(x.id)}</span><div><h2 id="dn">${esc(x.n)}</h2><div class="sub">${cn} · ${esc(x.ti)}</div></div><button class="x" type="button" aria-label="Close">×</button></div>
+ <div class="db"><section class="how"><h3>How to get</h3><ol>${howTo(x)}</ol></section>
+ <div class="stats">${x.s.map((v,i)=>`<div><span>${lab[i]}</span><b>${esc(v)}</b></div>`).join('')}</div>
+ <dl class="meta"><dt>Legend</dt><dd>${esc(x.fr)}</dd><dt>Noble Phantasm</dt><dd>${esc(x.np)}</dd><dt>Values</dt><dd>${esc(x.tr)}</dd><dt>Wish</dt><dd>“${esc(x.w)}”</dd>${x.rg>=0?`<dt>Search path</dt><dd>${esc(R[x.rg])} → ${esc(x.gp)}</dd>`:''}</dl>
+ <a class="out" href="https://fategrandorder.fandom.com/wiki/Special:Search?query=${encodeURIComponent(x.n)}" target="_blank" rel="noopener">View ${esc(x.n)} on the FGO Wiki ↗</a></div>`;
+ dlg.querySelector('.x').addEventListener('click',()=>dlg.close());
+ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');}
+
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(b) open(b.dataset.id);});
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cls=b.dataset.c;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render();});
+document.getElementById('q').addEventListener('input',render);
+document.getElementById('how').addEventListener('change',render);
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+render();
+}
+</script>
+</body>
+</html>
